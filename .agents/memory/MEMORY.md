@@ -1,0 +1,1 @@
+- [Sentinel stop-loss platform](sentinel-platform.md) — full TPA stop-loss ops platform; contract-first, numeric coercion required, seeded with realistic clinical data

@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sentinel Stop-Loss Operations Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: dashboard
+  - name: cases
+  - name: claims
+  - name: employers
+  - name: members
+  - name: policies
+  - name: reimbursements
+  - name: renewals
+  - name: tasks
+  - name: notes
+  - name: documents
+  - name: carriers
+  - name: reports
+  - name: search
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +36,2295 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Dashboard ───────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: KPI summary for the dashboard
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/work-queue:
+    get:
+      operationId: getWorkQueue
+      tags: [dashboard]
+      summary: Priority work queue items
+      responses:
+        "200":
+          description: Work queue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkQueueItem"
+
+  /dashboard/upcoming-deadlines:
+    get:
+      operationId: getUpcomingDeadlines
+      tags: [dashboard]
+      summary: Upcoming filing deadlines
+      responses:
+        "200":
+          description: Deadlines
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deadline"
+
+  /dashboard/missing-documentation:
+    get:
+      operationId: getMissingDocumentation
+      tags: [dashboard]
+      summary: Cases with missing documentation
+      responses:
+        "200":
+          description: Missing docs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MissingDocItem"
+
+  # ─── Carriers ─────────────────────────────────────────────────
+  /carriers:
+    get:
+      operationId: listCarriers
+      tags: [carriers]
+      summary: List all stop-loss carriers
+      responses:
+        "200":
+          description: Carriers list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Carrier"
+    post:
+      operationId: createCarrier
+      tags: [carriers]
+      summary: Create a carrier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CarrierInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Carrier"
+
+  /carriers/{id}:
+    get:
+      operationId: getCarrier
+      tags: [carriers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Carrier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Carrier"
+
+  # ─── Employers ────────────────────────────────────────────────
+  /employers:
+    get:
+      operationId: listEmployers
+      tags: [employers]
+      summary: List employer groups
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Employers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employer"
+    post:
+      operationId: createEmployer
+      tags: [employers]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employer"
+
+  /employers/{id}:
+    get:
+      operationId: getEmployer
+      tags: [employers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employer"
+    patch:
+      operationId: updateEmployer
+      tags: [employers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployerUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employer"
+
+  /employers/{id}/summary:
+    get:
+      operationId: getEmployerSummary
+      tags: [employers]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employer summary with financials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployerSummary"
+
+  # ─── Members ──────────────────────────────────────────────────
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List members
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: employerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+    post:
+      operationId: createMember
+      tags: [members]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+    patch:
+      operationId: updateMember
+      tags: [members]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  # ─── Policies ─────────────────────────────────────────────────
+  /policies:
+    get:
+      operationId: listPolicies
+      tags: [policies]
+      summary: List stop-loss policies
+      parameters:
+        - name: employerId
+          in: query
+          schema:
+            type: integer
+        - name: carrierId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Policies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Policy"
+    post:
+      operationId: createPolicy
+      tags: [policies]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+
+  /policies/{id}:
+    get:
+      operationId: getPolicy
+      tags: [policies]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Policy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+    patch:
+      operationId: updatePolicy
+      tags: [policies]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PolicyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policy"
+
+  # ─── Cases ────────────────────────────────────────────────────
+  /cases:
+    get:
+      operationId: listCases
+      tags: [cases]
+      summary: List large claim cases
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: employerId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: priority
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Case"
+    post:
+      operationId: createCase
+      tags: [cases]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Case"
+
+  /cases/{id}:
+    get:
+      operationId: getCase
+      tags: [cases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Case detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDetail"
+    patch:
+      operationId: updateCase
+      tags: [cases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Case"
+    delete:
+      operationId: deleteCase
+      tags: [cases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /cases/{id}/claims:
+    get:
+      operationId: getCaseClaims
+      tags: [cases]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Claims for case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseClaimsResponse"
+
+  # ─── Medical Claims ───────────────────────────────────────────
+  /claims/medical:
+    get:
+      operationId: listMedicalClaims
+      tags: [claims]
+      summary: List medical claims
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Medical claims
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalClaim"
+    post:
+      operationId: createMedicalClaim
+      tags: [claims]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalClaimInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalClaim"
+
+  /claims/medical/{id}:
+    get:
+      operationId: getMedicalClaim
+      tags: [claims]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medical claim
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalClaim"
+    patch:
+      operationId: updateMedicalClaim
+      tags: [claims]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalClaimUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalClaim"
+
+  # ─── Pharmacy Claims ──────────────────────────────────────────
+  /claims/pharmacy:
+    get:
+      operationId: listPharmacyClaims
+      tags: [claims]
+      summary: List pharmacy claims
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pharmacy claims
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PharmacyClaim"
+    post:
+      operationId: createPharmacyClaim
+      tags: [claims]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyClaimInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyClaim"
+
+  /claims/pharmacy/{id}:
+    get:
+      operationId: getPharmacyClaim
+      tags: [claims]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pharmacy claim
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyClaim"
+    patch:
+      operationId: updatePharmacyClaim
+      tags: [claims]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PharmacyClaimUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PharmacyClaim"
+
+  # ─── Reimbursements ───────────────────────────────────────────
+  /reimbursements:
+    get:
+      operationId: listReimbursements
+      tags: [reimbursements]
+      summary: List reimbursements
+      parameters:
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: employerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reimbursements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reimbursement"
+    post:
+      operationId: createReimbursement
+      tags: [reimbursements]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReimbursementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reimbursement"
+
+  /reimbursements/{id}:
+    get:
+      operationId: getReimbursement
+      tags: [reimbursements]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reimbursement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reimbursement"
+    patch:
+      operationId: updateReimbursement
+      tags: [reimbursements]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReimbursementUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reimbursement"
+
+  /reimbursements/summary:
+    get:
+      operationId: getReimbursementSummary
+      tags: [reimbursements]
+      summary: Aggregate reimbursement totals
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReimbursementSummary"
+
+  # ─── Renewals ─────────────────────────────────────────────────
+  /renewals:
+    get:
+      operationId: listRenewals
+      tags: [renewals]
+      summary: List renewal records
+      parameters:
+        - name: employerId
+          in: query
+          schema:
+            type: integer
+        - name: riskLevel
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Renewals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Renewal"
+    post:
+      operationId: createRenewal
+      tags: [renewals]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenewalInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Renewal"
+
+  /renewals/{id}:
+    get:
+      operationId: getRenewal
+      tags: [renewals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Renewal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Renewal"
+    patch:
+      operationId: updateRenewal
+      tags: [renewals]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenewalUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Renewal"
+
+  # ─── Tasks ────────────────────────────────────────────────────
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List tasks
+      parameters:
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: assignedTo
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    get:
+      operationId: getTask
+      tags: [tasks]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  # ─── Notes ────────────────────────────────────────────────────
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List notes
+      parameters:
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  # ─── Documents ────────────────────────────────────────────────
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List documents
+      parameters:
+        - name: caseId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  # ─── Reports ──────────────────────────────────────────────────
+  /reports/monthly-large-claimants:
+    get:
+      operationId: getMonthlyLargeClaimantsReport
+      tags: [reports]
+      summary: Monthly large claimants report
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyLargeClaimantsReport"
+
+  /reports/reimbursement-pipeline:
+    get:
+      operationId: getReimbursementPipelineReport
+      tags: [reports]
+      summary: Reimbursement pipeline report
+      responses:
+        "200":
+          description: Pipeline report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReimbursementPipelineReport"
+
+  /reports/renewal-planning:
+    get:
+      operationId: getRenewalPlanningReport
+      tags: [reports]
+      summary: Renewal planning report
+      responses:
+        "200":
+          description: Renewal report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewalPlanningReport"
+
+  # ─── Search ───────────────────────────────────────────────────
+  /search:
+    get:
+      operationId: globalSearch
+      tags: [search]
+      summary: Global search across employers, members, cases, carriers
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    # ── Dashboard ──────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [activeCases, claimsNearThreshold, expectedReimbursement, outstandingReimbursement, highRiskRenewals, missingDocumentationCount, openTasksCount]
+      properties:
+        activeCases:
+          type: integer
+        claimsNearThreshold:
+          type: integer
+        expectedReimbursement:
+          type: number
+        outstandingReimbursement:
+          type: number
+        highRiskRenewals:
+          type: integer
+        missingDocumentationCount:
+          type: integer
+        openTasksCount:
+          type: integer
+        monthlyClaimsData:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyClaimData"
+        casesByCondition:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConditionCount"
+
+    MonthlyClaimData:
+      type: object
+      required: [month, totalPaid, caseCount]
+      properties:
+        month:
+          type: string
+        totalPaid:
+          type: number
+        caseCount:
+          type: integer
+
+    ConditionCount:
+      type: object
+      required: [condition, count, totalAmount]
+      properties:
+        condition:
+          type: string
+        count:
+          type: integer
+        totalAmount:
+          type: number
+
+    WorkQueueItem:
+      type: object
+      required: [id, priority, employerName, memberName, currentAccumulation, specificDeductible, percentToDeductible, status, nextAction, caseId]
+      properties:
+        id:
+          type: integer
+        priority:
+          type: string
+        employerName:
+          type: string
+        memberName:
+          type: string
+        currentAccumulation:
+          type: number
+        specificDeductible:
+          type: number
+        percentToDeductible:
+          type: number
+        status:
+          type: string
+        nextAction:
+          type: string
+        caseId:
+          type: integer
+        daysOpen:
+          type: integer
+
+    Deadline:
+      type: object
+      required: [id, description, dueDate, caseId, employerName, type, daysUntilDue]
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        dueDate:
+          type: string
+        caseId:
+          type: integer
+        employerName:
+          type: string
+        type:
+          type: string
+        daysUntilDue:
+          type: integer
+
+    MissingDocItem:
+      type: object
+      required: [caseId, employerName, memberName, missingDocs, daysOpen]
+      properties:
+        caseId:
+          type: integer
+        employerName:
+          type: string
+        memberName:
+          type: string
+        missingDocs:
+          type: array
+          items:
+            type: string
+        daysOpen:
+          type: integer
+
+    # ── Carrier ────────────────────────────────────────────────
+    Carrier:
+      type: object
+      required: [id, name, amBestRating, phoneNumber, claimsEmail, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        amBestRating:
+          type: string
+        phoneNumber:
+          type: string
+        claimsEmail:
+          type: string
+        website:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CarrierInput:
+      type: object
+      required: [name, amBestRating, phoneNumber, claimsEmail]
+      properties:
+        name:
+          type: string
+        amBestRating:
+          type: string
+        phoneNumber:
+          type: string
+        claimsEmail:
+          type: string
+        website:
+          type: string
+        notes:
+          type: string
+
+    # ── Employer ───────────────────────────────────────────────
+    Employer:
+      type: object
+      required: [id, name, industry, state, coveredLives, effectiveDate, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        industry:
+          type: string
+        state:
+          type: string
+        coveredLives:
+          type: integer
+        effectiveDate:
+          type: string
+        status:
+          type: string
+        contactName:
+          type: ["string", "null"]
+        contactEmail:
+          type: ["string", "null"]
+        contactPhone:
+          type: ["string", "null"]
+        activeCaseCount:
+          type: integer
+        createdAt:
+          type: string
+
+    EmployerInput:
+      type: object
+      required: [name, industry, state, coveredLives, effectiveDate]
+      properties:
+        name:
+          type: string
+        industry:
+          type: string
+        state:
+          type: string
+        coveredLives:
+          type: integer
+        effectiveDate:
+          type: string
+        status:
+          type: string
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+
+    EmployerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        industry:
+          type: string
+        state:
+          type: string
+        coveredLives:
+          type: integer
+        status:
+          type: string
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+
+    EmployerSummary:
+      type: object
+      required: [employerId, employerName, coveredLives, activeCases, totalReimbursementExpected, totalReimbursementReceived, outstandingReimbursement, highRiskRenewals, policies]
+      properties:
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        coveredLives:
+          type: integer
+        activeCases:
+          type: integer
+        totalReimbursementExpected:
+          type: number
+        totalReimbursementReceived:
+          type: number
+        outstandingReimbursement:
+          type: number
+        highRiskRenewals:
+          type: integer
+        policies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Policy"
+
+    # ── Member ─────────────────────────────────────────────────
+    Member:
+      type: object
+      required: [id, firstName, lastName, dateOfBirth, gender, employerId, employerName, relationship, enrollmentDate, createdAt]
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        relationship:
+          type: string
+        enrollmentDate:
+          type: string
+        memberId:
+          type: string
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        zip:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MemberInput:
+      type: object
+      required: [firstName, lastName, dateOfBirth, gender, employerId, relationship, enrollmentDate]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+        gender:
+          type: string
+        employerId:
+          type: integer
+        relationship:
+          type: string
+        enrollmentDate:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+
+    MemberUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zip:
+          type: string
+
+    # ── Policy ─────────────────────────────────────────────────
+    Policy:
+      type: object
+      required: [id, employerId, employerName, carrierId, carrierName, policyNumber, specificDeductible, aggregateDeductible, contractBasis, policyYear, effectiveDate, terminationDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        carrierId:
+          type: integer
+        carrierName:
+          type: string
+        policyNumber:
+          type: string
+        specificDeductible:
+          type: number
+        aggregateDeductible:
+          type: number
+        contractBasis:
+          type: string
+        policyYear:
+          type: integer
+        effectiveDate:
+          type: string
+        terminationDate:
+          type: string
+        status:
+          type: string
+        lasers:
+          type: ["string", "null"]
+        exclusions:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PolicyInput:
+      type: object
+      required: [employerId, carrierId, policyNumber, specificDeductible, aggregateDeductible, contractBasis, policyYear, effectiveDate, terminationDate]
+      properties:
+        employerId:
+          type: integer
+        carrierId:
+          type: integer
+        policyNumber:
+          type: string
+        specificDeductible:
+          type: number
+        aggregateDeductible:
+          type: number
+        contractBasis:
+          type: string
+        policyYear:
+          type: integer
+        effectiveDate:
+          type: string
+        terminationDate:
+          type: string
+        status:
+          type: string
+        lasers:
+          type: string
+        exclusions:
+          type: string
+        notes:
+          type: string
+
+    PolicyUpdate:
+      type: object
+      properties:
+        specificDeductible:
+          type: number
+        aggregateDeductible:
+          type: number
+        status:
+          type: string
+        lasers:
+          type: string
+        exclusions:
+          type: string
+        notes:
+          type: string
+
+    # ── Case ───────────────────────────────────────────────────
+    Case:
+      type: object
+      required: [id, caseNumber, memberId, memberName, employerId, employerName, policyId, conditionType, status, priority, openedDate, specificDeductible, currentAccumulation, percentToDeductible, estimatedMaxExposure, assignedCoordinator, createdAt]
+      properties:
+        id:
+          type: integer
+        caseNumber:
+          type: string
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        policyId:
+          type: integer
+        conditionType:
+          type: string
+        diagnosis:
+          type: ["string", "null"]
+        status:
+          type: string
+        priority:
+          type: string
+        openedDate:
+          type: string
+        closedDate:
+          type: ["string", "null"]
+        specificDeductible:
+          type: number
+        currentAccumulation:
+          type: number
+        percentToDeductible:
+          type: number
+        estimatedMaxExposure:
+          type: number
+        assignedCoordinator:
+          type: string
+        filingDeadline:
+          type: ["string", "null"]
+        nextActionDate:
+          type: ["string", "null"]
+        nextAction:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CaseDetail:
+      type: object
+      required: [id, caseNumber, memberId, memberName, employerId, employerName, policyId, conditionType, status, priority, openedDate, specificDeductible, currentAccumulation, percentToDeductible, estimatedMaxExposure, assignedCoordinator, createdAt, member, employer, policy, reimbursements, tasks, noteCount, documentCount]
+      properties:
+        id:
+          type: integer
+        caseNumber:
+          type: string
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        policyId:
+          type: integer
+        conditionType:
+          type: string
+        diagnosis:
+          type: ["string", "null"]
+        status:
+          type: string
+        priority:
+          type: string
+        openedDate:
+          type: string
+        closedDate:
+          type: ["string", "null"]
+        specificDeductible:
+          type: number
+        currentAccumulation:
+          type: number
+        percentToDeductible:
+          type: number
+        estimatedMaxExposure:
+          type: number
+        assignedCoordinator:
+          type: string
+        filingDeadline:
+          type: ["string", "null"]
+        nextActionDate:
+          type: ["string", "null"]
+        nextAction:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        member:
+          $ref: "#/components/schemas/Member"
+        employer:
+          $ref: "#/components/schemas/Employer"
+        policy:
+          $ref: "#/components/schemas/Policy"
+        reimbursements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reimbursement"
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        noteCount:
+          type: integer
+        documentCount:
+          type: integer
+
+    CaseInput:
+      type: object
+      required: [memberId, employerId, policyId, conditionType, specificDeductible, estimatedMaxExposure, assignedCoordinator]
+      properties:
+        memberId:
+          type: integer
+        employerId:
+          type: integer
+        policyId:
+          type: integer
+        conditionType:
+          type: string
+        diagnosis:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+        specificDeductible:
+          type: number
+        estimatedMaxExposure:
+          type: number
+        assignedCoordinator:
+          type: string
+        filingDeadline:
+          type: string
+        nextActionDate:
+          type: string
+        nextAction:
+          type: string
+        notes:
+          type: string
+
+    CaseUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        priority:
+          type: string
+        currentAccumulation:
+          type: number
+        estimatedMaxExposure:
+          type: number
+        assignedCoordinator:
+          type: string
+        filingDeadline:
+          type: string
+        nextActionDate:
+          type: string
+        nextAction:
+          type: string
+        notes:
+          type: string
+
+    CaseClaimsResponse:
+      type: object
+      required: [medical, pharmacy]
+      properties:
+        medical:
+          type: array
+          items:
+            $ref: "#/components/schemas/MedicalClaim"
+        pharmacy:
+          type: array
+          items:
+            $ref: "#/components/schemas/PharmacyClaim"
+
+    # ── Medical Claim ──────────────────────────────────────────
+    MedicalClaim:
+      type: object
+      required: [id, claimNumber, memberId, memberName, employerId, caseId, serviceDate, paidDate, providerName, diagnosisCode, cptCode, allowedAmount, paidAmount, status, claimType, createdAt]
+      properties:
+        id:
+          type: integer
+        claimNumber:
+          type: string
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        employerId:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        serviceDate:
+          type: string
+        paidDate:
+          type: string
+        providerName:
+          type: string
+        providerType:
+          type: ["string", "null"]
+        diagnosisCode:
+          type: string
+        cptCode:
+          type: string
+        drgCode:
+          type: ["string", "null"]
+        allowedAmount:
+          type: number
+        paidAmount:
+          type: number
+        patientResponsibility:
+          type: number
+        status:
+          type: string
+        claimType:
+          type: string
+        placeOfService:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    MedicalClaimInput:
+      type: object
+      required: [memberId, employerId, serviceDate, paidDate, providerName, diagnosisCode, cptCode, allowedAmount, paidAmount]
+      properties:
+        memberId:
+          type: integer
+        employerId:
+          type: integer
+        caseId:
+          type: integer
+        serviceDate:
+          type: string
+        paidDate:
+          type: string
+        providerName:
+          type: string
+        providerType:
+          type: string
+        diagnosisCode:
+          type: string
+        cptCode:
+          type: string
+        drgCode:
+          type: string
+        allowedAmount:
+          type: number
+        paidAmount:
+          type: number
+        patientResponsibility:
+          type: number
+        status:
+          type: string
+        claimType:
+          type: string
+        placeOfService:
+          type: string
+        notes:
+          type: string
+
+    MedicalClaimUpdate:
+      type: object
+      properties:
+        caseId:
+          type: integer
+        status:
+          type: string
+        notes:
+          type: string
+
+    # ── Pharmacy Claim ─────────────────────────────────────────
+    PharmacyClaim:
+      type: object
+      required: [id, claimNumber, memberId, memberName, employerId, serviceDate, paidDate, drugName, ndcCode, allowedAmount, paidAmount, quantity, daysSupply, pharmacyName, status, createdAt]
+      properties:
+        id:
+          type: integer
+        claimNumber:
+          type: string
+        memberId:
+          type: integer
+        memberName:
+          type: string
+        employerId:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        serviceDate:
+          type: string
+        paidDate:
+          type: string
+        drugName:
+          type: string
+        ndcCode:
+          type: string
+        allowedAmount:
+          type: number
+        paidAmount:
+          type: number
+        quantity:
+          type: number
+        daysSupply:
+          type: integer
+        pharmacyName:
+          type: string
+        prescriberName:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PharmacyClaimInput:
+      type: object
+      required: [memberId, employerId, serviceDate, paidDate, drugName, ndcCode, allowedAmount, paidAmount, quantity, daysSupply, pharmacyName]
+      properties:
+        memberId:
+          type: integer
+        employerId:
+          type: integer
+        caseId:
+          type: integer
+        serviceDate:
+          type: string
+        paidDate:
+          type: string
+        drugName:
+          type: string
+        ndcCode:
+          type: string
+        allowedAmount:
+          type: number
+        paidAmount:
+          type: number
+        quantity:
+          type: number
+        daysSupply:
+          type: integer
+        pharmacyName:
+          type: string
+        prescriberName:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+
+    PharmacyClaimUpdate:
+      type: object
+      properties:
+        caseId:
+          type: integer
+        status:
+          type: string
+        notes:
+          type: string
+
+    # ── Reimbursement ──────────────────────────────────────────
+    Reimbursement:
+      type: object
+      required: [id, caseId, caseNumber, employerId, employerName, memberName, expectedAmount, submittedAmount, receivedAmount, outstandingAmount, status, submittedDate, createdAt]
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: integer
+        caseNumber:
+          type: string
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        memberName:
+          type: string
+        expectedAmount:
+          type: number
+        submittedAmount:
+          type: number
+        receivedAmount:
+          type: number
+        outstandingAmount:
+          type: number
+        status:
+          type: string
+        submittedDate:
+          type: string
+        receivedDate:
+          type: ["string", "null"]
+        carrierId:
+          type: integer
+        carrierName:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReimbursementInput:
+      type: object
+      required: [caseId, expectedAmount, submittedAmount, submittedDate]
+      properties:
+        caseId:
+          type: integer
+        expectedAmount:
+          type: number
+        submittedAmount:
+          type: number
+        submittedDate:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+
+    ReimbursementUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        receivedAmount:
+          type: number
+        receivedDate:
+          type: string
+        notes:
+          type: string
+
+    ReimbursementSummary:
+      type: object
+      required: [totalExpected, totalSubmitted, totalReceived, totalOutstanding, byStatus]
+      properties:
+        totalExpected:
+          type: number
+        totalSubmitted:
+          type: number
+        totalReceived:
+          type: number
+        totalOutstanding:
+          type: number
+        byStatus:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+
+    StatusCount:
+      type: object
+      required: [status, count, amount]
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+        amount:
+          type: number
+
+    # ── Renewal ────────────────────────────────────────────────
+    Renewal:
+      type: object
+      required: [id, employerId, employerName, policyId, renewalDate, riskLevel, currentDeductible, proposedDeductible, lossRatio, status, createdAt]
+      properties:
+        id:
+          type: integer
+        employerId:
+          type: integer
+        employerName:
+          type: string
+        policyId:
+          type: integer
+        renewalDate:
+          type: string
+        riskLevel:
+          type: string
+        currentDeductible:
+          type: number
+        proposedDeductible:
+          type: number
+        lossRatio:
+          type: number
+        activeLargeCases:
+          type: integer
+        projectedIncrease:
+          type: number
+        status:
+          type: string
+        brokerName:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RenewalInput:
+      type: object
+      required: [employerId, policyId, renewalDate, currentDeductible, proposedDeductible, lossRatio]
+      properties:
+        employerId:
+          type: integer
+        policyId:
+          type: integer
+        renewalDate:
+          type: string
+        riskLevel:
+          type: string
+        currentDeductible:
+          type: number
+        proposedDeductible:
+          type: number
+        lossRatio:
+          type: number
+        activeLargeCases:
+          type: integer
+        projectedIncrease:
+          type: number
+        status:
+          type: string
+        brokerName:
+          type: string
+        notes:
+          type: string
+
+    RenewalUpdate:
+      type: object
+      properties:
+        riskLevel:
+          type: string
+        proposedDeductible:
+          type: number
+        lossRatio:
+          type: number
+        projectedIncrease:
+          type: number
+        status:
+          type: string
+        notes:
+          type: string
+
+    # ── Task ───────────────────────────────────────────────────
+    Task:
+      type: object
+      required: [id, caseId, title, priority, status, dueDate, assignedTo, createdAt]
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        priority:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: string
+        assignedTo:
+          type: string
+        completedDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TaskInput:
+      type: object
+      required: [title, priority, dueDate, assignedTo]
+      properties:
+        caseId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+        dueDate:
+          type: string
+        assignedTo:
+          type: string
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: string
+        assignedTo:
+          type: string
+        completedDate:
+          type: string
+
+    # ── Note ───────────────────────────────────────────────────
+    Note:
+      type: object
+      required: [id, caseId, content, author, createdAt]
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        content:
+          type: string
+        author:
+          type: string
+        noteType:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    NoteInput:
+      type: object
+      required: [content, author]
+      properties:
+        caseId:
+          type: integer
+        content:
+          type: string
+        author:
+          type: string
+        noteType:
+          type: string
+
+    # ── Document ───────────────────────────────────────────────
+    Document:
+      type: object
+      required: [id, caseId, name, documentType, uploadedBy, uploadedAt, fileSize, status]
+      properties:
+        id:
+          type: integer
+        caseId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        documentType:
+          type: string
+        uploadedBy:
+          type: string
+        uploadedAt:
+          type: string
+        fileSize:
+          type: string
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    DocumentInput:
+      type: object
+      required: [name, documentType, uploadedBy]
+      properties:
+        caseId:
+          type: integer
+        name:
+          type: string
+        documentType:
+          type: string
+        uploadedBy:
+          type: string
+        fileSize:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+
+    # ── Reports ────────────────────────────────────────────────
+    MonthlyLargeClaimantsReport:
+      type: object
+      required: [month, year, totalClaimants, totalPaid, claimants]
+      properties:
+        month:
+          type: string
+        year:
+          type: integer
+        totalClaimants:
+          type: integer
+        totalPaid:
+          type: number
+        claimants:
+          type: array
+          items:
+            $ref: "#/components/schemas/LargeClaimantRow"
+
+    LargeClaimantRow:
+      type: object
+      required: [memberName, employerName, conditionType, currentAccumulation, specificDeductible, percentToDeductible, status]
+      properties:
+        memberName:
+          type: string
+        employerName:
+          type: string
+        conditionType:
+          type: string
+        currentAccumulation:
+          type: number
+        specificDeductible:
+          type: number
+        percentToDeductible:
+          type: number
+        status:
+          type: string
+
+    ReimbursementPipelineReport:
+      type: object
+      required: [totalExpected, totalSubmitted, totalReceived, totalOutstanding, pipeline]
+      properties:
+        totalExpected:
+          type: number
+        totalSubmitted:
+          type: number
+        totalReceived:
+          type: number
+        totalOutstanding:
+          type: number
+        pipeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/PipelineRow"
+
+    PipelineRow:
+      type: object
+      required: [carrierName, caseCount, expectedAmount, submittedAmount, receivedAmount, outstandingAmount]
+      properties:
+        carrierName:
+          type: string
+        caseCount:
+          type: integer
+        expectedAmount:
+          type: number
+        submittedAmount:
+          type: number
+        receivedAmount:
+          type: number
+        outstandingAmount:
+          type: number
+
+    RenewalPlanningReport:
+      type: object
+      required: [renewalsNext90Days, highRiskCount, avgLossRatio, renewals]
+      properties:
+        renewalsNext90Days:
+          type: integer
+        highRiskCount:
+          type: integer
+        avgLossRatio:
+          type: number
+        renewals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Renewal"
+
+    # ── Search ─────────────────────────────────────────────────
+    SearchResults:
+      type: object
+      required: [employers, members, cases, carriers]
+      properties:
+        employers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Employer"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+        cases:
+          type: array
+          items:
+            $ref: "#/components/schemas/Case"
+        carriers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Carrier"

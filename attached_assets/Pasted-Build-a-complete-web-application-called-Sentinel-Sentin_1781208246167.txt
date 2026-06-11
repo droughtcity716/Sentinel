@@ -1,0 +1,213 @@
+Build a complete web application called Sentinel.
+
+Sentinel is a stop-loss operations platform for Third Party Administrators (TPAs) that manage self-funded employer health plans.
+
+The purpose of Sentinel is to help stop-loss coordinators identify large claims, manage large claimant cases, track reimbursement opportunities, monitor filing deadlines, manage documentation, and support renewal planning.
+
+TECHNICAL REQUIREMENTS
+
+Use:
+
+* React
+* TypeScript
+* PostgreSQL
+* Prisma ORM
+* Tailwind CSS
+* Modern SaaS design patterns
+
+Create a complete, working application with navigation, database schema, sample data, CRUD functionality, dashboards, filtering, search, and reporting.
+
+This application should feel like a real insurance operations platform.
+
+DO NOT create placeholder pages.
+
+Every page should contain realistic functionality and realistic sample data.
+
+USER ROLES
+
+Create role-based access control for:
+
+* TPA Administrator
+* Stop Loss Coordinator
+* Claims Analyst
+* Broker
+* Employer HR
+* Employer CFO
+
+APPLICATION NAVIGATION
+
+Create the following sections:
+
+* Dashboard
+* Large Claim Command Center
+* Cases
+* Claims
+* Employers
+* Policies
+* Reimbursements
+* Renewals
+* Reports
+* Administration
+
+DASHBOARD
+
+The landing page should be a Large Claim Command Center.
+
+Display:
+
+* Active Cases
+* Claims Near Threshold
+* Expected Reimbursement
+* Outstanding Reimbursement
+* Upcoming Deadlines
+* Missing Documentation
+* High Risk Renewals
+
+Include a work queue showing:
+
+* Priority
+* Employer
+* Member
+* Current Accumulation
+* Deductible
+* Percent to Deductible
+* Status
+* Next Action
+
+DATABASE STRUCTURE
+
+Create database models for:
+
+Users
+
+Employers
+
+Policies
+
+Members
+
+Medical Claims
+
+Pharmacy Claims
+
+Large Claim Cases
+
+Tasks
+
+Notes
+
+Documents
+
+Reimbursements
+
+Renewal Records
+
+Carriers
+
+CASE MANAGEMENT
+
+Create a complete case management system.
+
+Case detail pages should include tabs for:
+
+* Overview
+* Claims
+* Documents
+* Tasks
+* Notes
+* Reimbursements
+* Renewal
+
+CLAIMS
+
+Create separate medical and pharmacy claim views.
+
+Claims should include:
+
+* Service Date
+* Paid Date
+* Diagnosis Code
+* CPT Code
+* DRG Code
+* Allowed Amount
+* Paid Amount
+* Provider
+
+EMPLOYERS
+
+Create employer profiles showing:
+
+* Covered Lives
+* Active Cases
+* Reimbursement Totals
+* Renewal Risk
+
+POLICIES
+
+Create policy pages showing:
+
+* Carrier
+* Specific Deductible
+* Contract Basis
+* Lasers
+* Exclusions
+
+REIMBURSEMENTS
+
+Create reimbursement tracking showing:
+
+* Expected
+* Submitted
+* Received
+* Outstanding
+
+REPORTS
+
+Create reports for:
+
+* Monthly Large Claimants
+* Reimbursement Pipeline
+* Renewal Planning
+
+SEARCH
+
+Implement global search for:
+
+* Employer
+* Member
+* Case
+* Carrier
+
+SAMPLE DATA
+
+Create realistic demo data.
+
+Create:
+
+2 TPAs
+
+4 Stop Loss Carriers
+
+10 Employer Groups
+
+50 Members
+
+Create realistic large claimant scenarios including:
+
+* Cancer
+* NICU
+* Transplant
+* Dialysis
+* Hemophilia
+* Gene Therapy
+* Major Trauma
+
+Create active cases, reimbursements, tasks, notes, documents, and renewal records.
+
+UI REQUIREMENTS
+
+Use a modern SaaS design.
+
+Create charts, tables, filters, badges, status indicators, and KPI cards.
+
+The application should look and feel like software that a stop-loss department would actually use.
